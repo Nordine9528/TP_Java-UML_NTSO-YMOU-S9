@@ -2,6 +2,7 @@ package Classes;
 
 import javafx.scene.Group;
 import javafx.scene.shape.Sphere;
+import javafx.scene.shape.Box;
 import javafx.scene.image.Image;
 import javafx.scene.paint.PhongMaterial;
 
@@ -15,10 +16,12 @@ import javafx.scene.paint.Color;
 public class Earth extends Group {
 
     private final Sphere sph;
+    private final Box cube;
     private final Rotate ry = new Rotate(0, Rotate.Y_AXIS);
 
     public Earth() {
         sph = new Sphere(300);
+        cube = new Box(200, 200, 200);
 
         try
         {
@@ -26,14 +29,16 @@ public class Earth extends Group {
             PhongMaterial earthMaterial = new PhongMaterial();
             earthMaterial.setDiffuseMap(new Image(fis,4096,2048,true,true));
             sph.setMaterial(earthMaterial);
+            //cube.setMaterial(earthMaterial);
         } catch (Exception e) {
             System.out.println("Image introuvable");
             e.printStackTrace();
         }
 
         this.getChildren().add(sph);
+        //this.getChildren().add(cube);
 
-        // Rotation de la terre vers la gauche, pour changer le sens il faut rajouter un - dans le setAngle
+        //rotation de la terre vers la gauche, pour changer le sens il faut rajouter un - dans le setAngle
         this.getTransforms().add(ry);
 
         AnimationTimer animationTimer = new AnimationTimer() {

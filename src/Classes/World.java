@@ -14,9 +14,9 @@ public class World {
 
             while (s != null) {
                 s = s.replaceAll("\"", "");
-                //Enleve les guillemets qui s´eparent les champs de donn´ees GPS.
+                //enleve les guillemets qui sépare les champs de données GPS
+
                 String fields[] = s.split(",");
-                // Une bonne idée : placer un point d'arr^et ici pour du debuggage.
 
                 if (fields[1].equals("large_airport")) {
                     String iata = fields[9];
@@ -30,7 +30,7 @@ public class World {
             }
         }
         catch (Exception e) {
-            System.out.println("Maybe the file isn't there ?");
+            System.out.println("chemin invalide");
             System.out.println(list.get(list.size()-1));
             e.printStackTrace();
         }

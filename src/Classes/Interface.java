@@ -82,9 +82,4 @@ public class Interface extends Application {
         primaryStage.setScene(theScene);
         primaryStage.show();
     }
-
-    public static void main(String[] args) {
-        System.out.println("bonjour");
-        launch(args);
-    }
 }

@@ -1,8 +1,7 @@
-import Classes.Aeroport;//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
+import Classes.Aeroport;
 import Classes.World;
 import Classes.Interface;
 
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 void main() {
     //Aeroport CDG = new Aeroport("CDG", "Charles de Gaulle", "FR", 49.0097, 2.5479);
     //System.out.println(CDG);
