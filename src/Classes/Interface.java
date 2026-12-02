@@ -2,20 +2,20 @@ package Classes;
 import javafx.application.Application;
 import javafx.scene.Scene;
 
+import javafx.scene.input.*;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.scene.PerspectiveCamera;
 
-import javafx.scene.input.MouseEvent;
 import javafx.geometry.Point2D;
-import javafx.scene.input.MouseButton;
-import javafx.scene.input.PickResult;
 
 public class Interface extends Application {
     private double mousePosX;
     private double mousePosY;
 
-    private World w = new World ("src/data/airport-codes_no_comma.csv");
+    private final double zoom = 20;
+
+    private final World w = new World ("src/data/airport-codes_no_comma.csv");
 
     @Override
     public void start(Stage primaryStage) throws Exception {
@@ -61,6 +61,20 @@ public class Interface extends Application {
                     Aeroport nearest = w.findNearestAirport(lon, lat);
                     System.out.println(nearest);
                     root.displayRedSphere(nearest);
+                }
+            }
+        });
+
+        theScene.addEventHandler(KeyEvent.ANY, event -> {
+            if (event.getEventType() == KeyEvent.KEY_PRESSED) {
+                if(event.getCode() == KeyCode.Z){
+                    camera.setTranslateZ(camera.getTranslateZ() + zoom);
+                    if (camera.getTranslateZ() > -400) camera.setTranslateZ(-400);
+                }
+                else if(event.getCode() == KeyCode.S){
+                    camera.setTranslateZ(camera.getTranslateZ() - zoom);
+                    if (camera.getTranslateZ() < -1200) camera.setTranslateZ(-1200);
+
                 }
             }
         });

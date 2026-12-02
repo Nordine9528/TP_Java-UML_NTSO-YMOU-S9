@@ -14,15 +14,17 @@ import javafx.scene.paint.Color;
 
 public class Earth extends Group {
 
-    private Sphere sph;
-    private Rotate ry = new Rotate(0, Rotate.Y_AXIS);
+    private final Sphere sph;
+    private final Rotate ry = new Rotate(0, Rotate.Y_AXIS);
 
     public Earth() {
         sph = new Sphere(300);
 
-        try {
+        try
+        {
+            FileInputStream fis = new FileInputStream("src/data/Image_Terre.png");
             PhongMaterial earthMaterial = new PhongMaterial();
-            earthMaterial.setDiffuseMap(new Image(new FileInputStream("src/data/Image_Terre.png")));
+            earthMaterial.setDiffuseMap(new Image(fis,4096,2048,true,true));
             sph.setMaterial(earthMaterial);
         } catch (Exception e) {
             System.out.println("Image introuvable");
@@ -48,8 +50,8 @@ public class Earth extends Group {
         //double lat = Math.toRadians(a.getLatitude());
         //double lon = Math.toRadians(a.getLongitude());
 
-        // Conversion de la latitude en angle géometrique avec a sin
-        // Parce que le point placé est décalé à la verticale par rapport au clique réel
+        //conversion de la latitude en angle géometrique avec a sin
+        //parce que le point placé est décalé à la verticale par rapport au clique réel
         double lat = Math.asin(a.getLatitude() / 90.0);
         double lon = Math.toRadians(a.getLongitude());
 
