@@ -8,15 +8,17 @@
 
 ### Ce qui a été fait
 - **`Aeroport`** : nom, pays, code IATA, latitude/longitude, `toString()`, `calculDistance()`.
-- **`World`** : lecture du CSV (aéroports de type `large_airport` uniquement, 616 aéroports), `findNearestAirport(longitude, latitude)`, `findByCode(code)`, `distance(...)`. Testé : le point le plus proche de Paris est bien Orly (ORY).
+- **`World`** : lecture du CSV (aéroports de type `large_airport` uniquement, 616 aéroports), `findNearestAirport(longitude, latitude)`, `findByCode(code)`, `distance(...)`. Testé : le point le plus proche de Paris c'est bien Orly (ORY).
 - **`Earth`** (hérite de `Group`) : sphère de rayon 300 avec texture de la Terre, rotation sur l'axe Y (1 tour en 15 s), `createSphere(Aeroport, Color)` et `displayRedSphere(Aeroport)`.
 - **`Interface`** (hérite de `Application`) : fenêtre JavaFX, caméra en perspective, zoom (clic maintenu + déplacement vertical), clic droit sur le globe : affiche latitude, longitude et aéroport le plus proche, puis pose une boule rouge dessus.
+- **`flight`** : un vol défini par sa compagnie (code + nom), son numéro, ses aéroports de départ et d'arrivée (`Aeroport`) et ses horaires (`LocalDateTime`), `getDeparture()`, `getArrival()`, `toString()`.
+- **`JsonFlightFiller`** : lecture du JSON de l'API aviationstack avec la bibliothèque `javax.json`, création d'un `Flight` par vol (les vols dont un aéroport n'est pas un `large_airport` sont ignorés), `getList()`, `displayFlight()`. Testé avec `test.txt` (vols vers Orly).
 
-En gros j'ai finis la partie 1 et 2, il manque la partie 3 donc la séance 3 de TP j'avais juste la flemme de la faire ^^
+Parties 1 et 2 finies, et la partie 3 en cours (lecture du JSON OK).
 
-### À faire (pour plus tard ou jsp de tfacon on a grave de l'avance)
-- lecture du JSON de l'API
-- Requête HTTP vers l'api aviationstack  et affichage des aéroports de départ avec une boule jaune
+### À faire
+- Boules jaunes sur les aéroports de départ (`displayYellowSphere` dans `Earth`)
+- Requêtes HTTP vers l'API aviationstack au clic droit, à la place de `test.txt` puis affichage des vols dispo
 ---
 
 ##  Pour lancer le projet

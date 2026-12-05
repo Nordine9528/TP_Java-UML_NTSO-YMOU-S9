@@ -2,6 +2,7 @@
   <library name="lib">
     <CLASSES>
       <root url="file://$PROJECT_DIR$/../../../../javafx-sdk-27.0.1.1/lib" />
+      <root url="file://D:/Logiciel/libJson" />
     </CLASSES>
     <JAVADOC />
     <NATIVE>
@@ -9,5 +10,6 @@
     </NATIVE>
     <SOURCES />
     <jarDirectory url="file://$PROJECT_DIR$/../../../../javafx-sdk-27.0.1.1/lib" recursive="false" />
+    <jarDirectory url="file://D:/Logiciel/libJson" recursive="false" />
   </library>
 </component>
