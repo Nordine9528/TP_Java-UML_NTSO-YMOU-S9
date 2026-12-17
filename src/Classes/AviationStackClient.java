@@ -28,7 +28,6 @@ public class AviationStackClient {
         return getFlights("dep_iata", iata);
     }
 
-    /** Vols qui arrivent à l'aéroport */
     public String getArrivals(String iata) throws IOException, InterruptedException {
         return getFlights("arr_iata", iata);
     }

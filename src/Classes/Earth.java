@@ -10,6 +10,9 @@ import javafx.scene.transform.Rotate;
 import javafx.animation.AnimationTimer;
 
 import java.io.FileInputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 import javafx.scene.paint.Color;
 
@@ -18,6 +21,9 @@ public class Earth extends Group {
     private final Sphere sph;
     private final Box cube;
     private final Rotate ry = new Rotate(0, Rotate.Y_AXIS);
+
+    // boules jaunes actuellement affichées
+    private final ArrayList<Sphere> yellowBalls = new ArrayList<>();
 
     public Earth() {
         sph = new Sphere(300);
@@ -62,6 +68,7 @@ public class Earth extends Group {
 
         Sphere s = new Sphere(2);
         s.setMaterial(new PhongMaterial(color));
+        s.setMouseTransparent(true); // le clic traverse la boule et touche la Terre
         s.setTranslateX(R * Math.cos(lat) * Math.sin(lon));
         s.setTranslateY(-R * Math.sin(lat));
         s.setTranslateZ(-R * Math.cos(lat) * Math.cos(lon));
@@ -70,5 +77,20 @@ public class Earth extends Group {
 
     public void displayRedSphere(Aeroport a) {
         this.getChildren().add(createSphere(a, Color.RED));
+    }
+
+    public void displayYellowBall(ArrayList<flight> vols) {
+        // on enlève les boules jaunes du clic précédent
+        this.getChildren().removeAll(yellowBalls);
+        yellowBalls.clear();
+
+        // plusieurs vols peuvent partir du même aéroport : une seule boule par aéroport
+        Set<Aeroport> departs = new HashSet<>();
+        for (flight f : vols) {
+            if (departs.add(f.getDeparture())) {
+                yellowBalls.add(createSphere(f.getDeparture(), Color.YELLOW));
+            }
+        }
+        this.getChildren().addAll(yellowBalls);
     }
 }

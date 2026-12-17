@@ -1,5 +1,6 @@
 package Classes;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 
 import javafx.scene.input.*;
@@ -76,7 +77,7 @@ public class Interface extends Application {
                     Aeroport nearest = w.findNearestAirport(lon, lat);
                     System.out.println(nearest);
                     root.displayRedSphere(nearest);
-                    apiThread.submit(() -> chargerArrivees(nearest));
+                    apiThread.submit(() -> chargerArrivees(nearest, root));
                 }
             }
         });
@@ -99,7 +100,7 @@ public class Interface extends Application {
         primaryStage.show();
     }
 
-    private void chargerArrivees(Aeroport a) {
+    private void chargerArrivees(Aeroport a, Earth earth) {
         String iata = a.getIATA();
         try {
             ArrayList<flight> vols = volsParAeroport.get(iata);
@@ -115,7 +116,11 @@ public class Interface extends Application {
             for (flight f : vols) {
                 System.out.println(f);
             }
-        } catch (Exception e) {
+
+            ArrayList<flight> volsAffiches = vols;
+            Platform.runLater(() -> earth.displayYellowBall(volsAffiches));
+        }
+        catch (Exception e) {
             System.out.println("Impossible de recuperer les vols vers " + iata + " : " + e.getMessage());
         }
     }
