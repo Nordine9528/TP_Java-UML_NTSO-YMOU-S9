@@ -9,6 +9,12 @@ import javafx.scene.PerspectiveCamera;
 
 import javafx.geometry.Point2D;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class Interface extends Application {
     private double mousePosX;
     private double mousePosY;
@@ -16,6 +22,15 @@ public class Interface extends Application {
     private final double zoom = 20;
 
     private final World w = new World ("src/data/airport-codes_no_comma.csv");
+
+    private final Map<String, ArrayList<flight>> volsParAeroport = new HashMap<>();
+    // dict "IATA" : liste des vols
+
+    // un seul thread pour un appel api
+    private final ExecutorService apiThread = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "api-aviationstack");
+        return t;
+    });
 
     @Override
     public void start(Stage primaryStage) throws Exception {
@@ -61,6 +76,7 @@ public class Interface extends Application {
                     Aeroport nearest = w.findNearestAirport(lon, lat);
                     System.out.println(nearest);
                     root.displayRedSphere(nearest);
+                    apiThread.submit(() -> chargerArrivees(nearest));
                 }
             }
         });
@@ -81,5 +97,26 @@ public class Interface extends Application {
 
         primaryStage.setScene(theScene);
         primaryStage.show();
+    }
+
+    private void chargerArrivees(Aeroport a) {
+        String iata = a.getIATA();
+        try {
+            ArrayList<flight> vols = volsParAeroport.get(iata);
+
+            if (vols == null) {
+                System.out.println("Api requests: LANDING AT" + iata);
+                AviationStackClient api = new AviationStackClient(System.getenv("AVIATIONSTACK_KEY"));
+                vols = new JsonFlightFiller(api.getArrivals(iata), w).getList();
+                volsParAeroport.put(iata, vols);
+            }
+
+            System.out.println(vols.size() + "DEPARTURES TO " + a.getName() + " (" + iata + ")");
+            for (flight f : vols) {
+                System.out.println(f);
+            }
+        } catch (Exception e) {
+            System.out.println("Impossible de recuperer les vols vers " + iata + " : " + e.getMessage());
+        }
     }
 }

@@ -9,7 +9,7 @@ import java.time.Duration;
 
 public class AviationStackClient {
 
-    private static final String BASE_URL = "https://api.aviationstack.com/v1/flights";
+    private static final String BASE_URL = "https://api.apilayer.net/aviationstack/v1/flights";
 
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
@@ -25,9 +25,18 @@ public class AviationStackClient {
     }
 
     public String getDepartures(String iata) throws IOException, InterruptedException {
+        return getFlights("dep_iata", iata);
+    }
+
+    /** Vols qui arrivent à l'aéroport */
+    public String getArrivals(String iata) throws IOException, InterruptedException {
+        return getFlights("arr_iata", iata);
+    }
+
+    public String getFlights(String filtre, String iata) throws IOException, InterruptedException {
         String url = BASE_URL
                 + "?access_key=" + accessKey
-                + "&dep_iata=" + iata
+                + "&" + filtre + "=" + iata
                 + "&limit=100";
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -38,9 +47,11 @@ public class AviationStackClient {
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        if (response.statusCode() != 200) {
-            throw new IOException("Erreur HTTP " + response.statusCode() + response.body());
+
+        if (response.statusCode() == 200){
+            return response.body();
         }
-        return response.body();
+
+        else throw new IOException("Erreur HTTP:" + response.statusCode() + response.body());
     }
 }
