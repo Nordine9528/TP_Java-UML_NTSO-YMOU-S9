@@ -58,11 +58,11 @@ public class Earth extends Group {
 
     public Sphere createSphere(Aeroport a, Color color) {
         double R = 300;
-        //double lat = Math.toRadians(a.getLatitude());
-        //double lon = Math.toRadians(a.getLongitude());
+        // double lat = Math.toRadians(a.getLatitude());
+        // double lon = Math.toRadians(a.getLongitude());
 
-        //conversion de la latitude en angle géometrique avec a sin
-        //parce que le point placé est décalé à la verticale par rapport au clique réel
+        // conversion de la latitude en angle géometrique avec a sin
+        // parce que le point placé est décalé à la verticale par rapport au clique réel
         double lat = Math.asin(a.getLatitude() / 90.0);
         double lon = Math.toRadians(a.getLongitude());
 
@@ -80,12 +80,12 @@ public class Earth extends Group {
     }
 
     public void displayYellowBall(ArrayList<flight> vols) {
-        // on enlève les boules jaunes du clic précédent
+        // suppresion des spheres (jaunes) du precedent
         this.getChildren().removeAll(yellowBalls);
         yellowBalls.clear();
 
         // plusieurs vols peuvent partir du même aéroport : une seule boule par aéroport
-        Set<Aeroport> departs = new HashSet<>();
+        Set<Aeroport> departs = new HashSet<>(); // HashSet = liste qui se comporte comme un dict -> (a=1 ; b=2)
         for (flight f : vols) {
             if (departs.add(f.getDeparture())) {
                 yellowBalls.add(createSphere(f.getDeparture(), Color.YELLOW));

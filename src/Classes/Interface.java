@@ -65,14 +65,14 @@ public class Interface extends Application {
             if (event.getButton() == MouseButton.SECONDARY
                     && event.getEventType() == MouseEvent.MOUSE_PRESSED) {
                 PickResult pickResult = event.getPickResult();
-                System.out.println("Noeud touché : " + pickResult.getIntersectedNode());
+                System.out.println("Noeud touché: " + pickResult.getIntersectedNode());
                 Point2D texCoord = pickResult.getIntersectedTexCoord();
-                System.out.println("texCoord : " + texCoord);
+                System.out.println("texCoord: " + texCoord);
 
                 if (texCoord != null) {
                     double lat = 180 * (0.5 - texCoord.getY());
                     double lon = 360 * (texCoord.getX() - 0.5);
-                    System.out.println("Lat : " + lat + ", Lon : " + lon);
+                    System.out.println("Latitude: " + lat + ", Longitude: " + lon);
 
                     Aeroport nearest = w.findNearestAirport(lon, lat);
                     System.out.println(nearest);
