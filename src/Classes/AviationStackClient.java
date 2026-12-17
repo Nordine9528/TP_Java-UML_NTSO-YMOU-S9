@@ -18,7 +18,7 @@ public class AviationStackClient {
     private final String accessKey;
 
     public AviationStackClient(String accessKey) {
-        if (accessKey == null || accessKey.isBlank()) {
+        if (accessKey == null) {
             throw new IllegalArgumentException("token manquant");
         }
         this.accessKey = accessKey;

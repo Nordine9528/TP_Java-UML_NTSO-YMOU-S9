@@ -27,7 +27,7 @@ public class Interface extends Application {
     private final Map<String, ArrayList<flight>> volsParAeroport = new HashMap<>();
     // dict "IATA" : liste des vols
 
-    // un seul thread pour un appel api
+    // runnable r -> un seul thread pour un appel api
     private final ExecutorService apiThread = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "api-aviationstack");
         return t;
