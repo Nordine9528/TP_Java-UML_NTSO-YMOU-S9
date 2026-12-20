@@ -1,5 +1,6 @@
 package Classes;
 
+import javafx.geometry.Point3D;
 import javafx.scene.Group;
 import javafx.scene.shape.Sphere;
 import javafx.scene.shape.Box;
@@ -24,6 +25,12 @@ public class Earth extends Group {
 
     // boules jaunes actuellement affichées
     private final ArrayList<Sphere> yellowBalls = new ArrayList<>();
+
+    // traits animés actuellement affichés
+    private final ArrayList<FlightArc> arcs = new ArrayList<>();
+
+    // boule rouge de l'aéroport sélectionné
+    private Sphere redBall;
 
     public Earth() {
         sph = new Sphere(300);
@@ -75,22 +82,46 @@ public class Earth extends Group {
         return s;
     }
 
+    private Point3D position(Sphere s) {
+        return new Point3D(s.getTranslateX(), s.getTranslateY(), s.getTranslateZ());
+    }
+
+    // supprime les boules jaunes et les traits de l'aéroport précédent
+    private void clearFlights() {
+        for (FlightArc arc : arcs) {
+            arc.stop();
+        }
+        this.getChildren().removeAll(arcs);
+        this.getChildren().removeAll(yellowBalls);
+        arcs.clear();
+        yellowBalls.clear();
+    }
+
     public void displayRedSphere(Aeroport a) {
-        this.getChildren().add(createSphere(a, Color.RED));
+        clearFlights();
+        this.getChildren().remove(redBall);
+        redBall = createSphere(a, Color.RED);
+        this.getChildren().add(redBall);
     }
 
     public void displayYellowBall(ArrayList<flight> vols) {
-        // suppresion des spheres (jaunes) du precedent
-        this.getChildren().removeAll(yellowBalls);
-        yellowBalls.clear();
+        clearFlights();
 
-        // plusieurs vols peuvent partir du même aéroport : une seule boule par aéroport
-        Set<Aeroport> departs = new HashSet<>(); // HashSet = liste qui se comporte comme un dict -> (a=1 ; b=2)
+
+        Set<Aeroport> departs = new HashSet<>();
         for (flight f : vols) {
-            if (departs.add(f.getDeparture())) {
-                yellowBalls.add(createSphere(f.getDeparture(), Color.YELLOW));
+            if (departs.add(f.getDeparture()) && f.getDeparture() != f.getArrival()) {
+                Sphere depart = createSphere(f.getDeparture(), Color.YELLOW);
+                Sphere arrivee = createSphere(f.getArrival(), Color.RED);
+                yellowBalls.add(depart);
+                arcs.add(new FlightArc(position(depart), position(arrivee)));
             }
         }
         this.getChildren().addAll(yellowBalls);
+        this.getChildren().addAll(arcs);
+
+        for (FlightArc arc : arcs) {
+            arc.play();
+        }
     }
 }

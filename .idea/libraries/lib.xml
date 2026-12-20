@@ -1,15 +1,12 @@
 <component name="libraryTable">
   <library name="lib">
     <CLASSES>
-      <root url="file:///Library/Logiciel/javafx-sdk-27.0.1.1/lib" />
-      <root url="file:///Library/Logiciel/libJson" />
+      <root url="file://$PROJECT_DIR$/../../../../javafx-sdk-27.0.1.1/lib" />
+      <root url="file://$PROJECT_DIR$/../../../../libJson" />
     </CLASSES>
     <JAVADOC />
-    <NATIVE>
-      <root url="file:///Library/Logiciel/javafx-sdk-27.0.1.1/lib" />
-    </NATIVE>
     <SOURCES />
-    <jarDirectory url="file:///Library/Logiciel/javafx-sdk-27.0.1.1/lib" recursive="false" />
-    <jarDirectory url="file:///Library/Logiciel/libJson" recursive="false" />
+    <jarDirectory url="file://$PROJECT_DIR$/../../../../javafx-sdk-27.0.1.1/lib" recursive="false" />
+    <jarDirectory url="file://$PROJECT_DIR$/../../../../libJson" recursive="false" />
   </library>
 </component>

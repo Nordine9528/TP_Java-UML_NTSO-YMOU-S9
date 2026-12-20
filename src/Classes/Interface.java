@@ -10,8 +10,10 @@ import javafx.scene.PerspectiveCamera;
 
 import javafx.geometry.Point2D;
 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -30,6 +32,7 @@ public class Interface extends Application {
     // runnable r -> un seul thread pour un appel api
     private final ExecutorService apiThread = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "api-aviationstack");
+        t.setDaemon(true); // le programme se ferme bien avec la fenêtre
         return t;
     });
 
@@ -40,7 +43,7 @@ public class Interface extends Application {
         Earth root = new Earth();
         Pane pane = new Pane(root);
         pane.setPickOnBounds(false);
-        Scene theScene = new Scene(pane, 600, 400, true);
+        Scene theScene = new Scene(pane, 1000, 700, true);
 
         PerspectiveCamera camera = new PerspectiveCamera(true);
         camera.setTranslateZ(-1000);
@@ -53,7 +56,6 @@ public class Interface extends Application {
             if (event.getEventType() == MouseEvent.MOUSE_PRESSED) {
                 mousePosX = event.getSceneX();
                 mousePosY = event.getSceneY();
-                System.out.println("Clicked on : (" + event.getSceneX() + ", " + event.getSceneY() + ")");
             }
             if (event.getEventType() == MouseEvent.MOUSE_DRAGGED) {
                 double deltaY = event.getSceneY() - mousePosY;
@@ -65,17 +67,13 @@ public class Interface extends Application {
             if (event.getButton() == MouseButton.SECONDARY
                     && event.getEventType() == MouseEvent.MOUSE_PRESSED) {
                 PickResult pickResult = event.getPickResult();
-                System.out.println("Noeud touché: " + pickResult.getIntersectedNode());
                 Point2D texCoord = pickResult.getIntersectedTexCoord();
-                System.out.println("texCoord: " + texCoord);
 
                 if (texCoord != null) {
                     double lat = 180 * (0.5 - texCoord.getY());
                     double lon = 360 * (texCoord.getX() - 0.5);
-                    System.out.println("Latitude: " + lat + ", Longitude: " + lon);
 
                     Aeroport nearest = w.findNearestAirport(lon, lat);
-                    System.out.println(nearest);
                     root.displayRedSphere(nearest);
                     apiThread.submit(() -> chargerArrivees(nearest, root));
                 }
@@ -106,16 +104,12 @@ public class Interface extends Application {
             ArrayList<flight> vols = volsParAeroport.get(iata);
 
             if (vols == null) {
-                System.out.println("Api requests: LANDING AT" + iata);
                 AviationStackClient api = new AviationStackClient(System.getenv("AVIATIONSTACK_KEY"));
                 vols = new JsonFlightFiller(api.getArrivals(iata), w).getList();
                 volsParAeroport.put(iata, vols);
             }
 
-            System.out.println(vols.size() + "DEPARTURES TO " + a.getName() + " (" + iata + ")");
-            for (flight f : vols) {
-                System.out.println(f);
-            }
+            afficherConsole(a, vols);
 
             ArrayList<flight> volsAffiches = vols;
             Platform.runLater(() -> earth.displayYellowBall(volsAffiches));
@@ -123,5 +117,41 @@ public class Interface extends Application {
         catch (Exception e) {
             System.out.println("Impossible de recuperer les vols vers " + iata + " : " + e.getMessage());
         }
+    }
+
+    // affiche l'aéroport d'arrivée, puis les vols regroupés par aéroport de départ
+    private void afficherConsole(Aeroport arrivee, ArrayList<flight> vols) {
+        String ligne = "-".repeat(70);
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM HH:mm");
+
+        System.out.println();
+        System.out.println(ligne);
+        System.out.println("AEROPORT D'ARRIVEE : " + arrivee.getName() + " (" + arrivee.getIATA() + ")");
+        System.out.println("Pays : " + arrivee.getCountry()
+                + " | Latitude : " + arrivee.getLatitude()
+                + " | Longitude : " + arrivee.getLongitude());
+        System.out.println(ligne);
+
+        // LinkedHashMap = dict qui garde l'ordre d'ajout
+        Map<Aeroport, ArrayList<flight>> parDepart = new LinkedHashMap<>();
+        for (flight f : vols) {
+            parDepart.computeIfAbsent(f.getDeparture(), k -> new ArrayList<>()).add(f);
+        }
+
+        System.out.println("AEROPORTS DE DEPART : " + parDepart.size() + " (" + vols.size() + " vols)");
+
+        for (Map.Entry<Aeroport, ArrayList<flight>> e : parDepart.entrySet()) {
+            Aeroport depart = e.getKey();
+            System.out.println();
+            System.out.println(depart.getIATA() + " - " + depart.getName() + " (" + depart.getCountry() + ")");
+            for (flight f : e.getValue()) {
+                System.out.printf("    %-8s %-32s %s -> %s%n",
+                        f.getAirLineCode() + f.getNumber(),
+                        f.getAirLineName(),
+                        f.getDepartureTime().format(format),
+                        f.getArrivalTime().format(format));
+            }
+        }
+        System.out.println(ligne);
     }
 }

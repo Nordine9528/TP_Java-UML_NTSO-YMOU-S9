@@ -19,7 +19,7 @@ public class AviationStackClient {
 
     public AviationStackClient(String accessKey) {
         if (accessKey == null) {
-            throw new IllegalArgumentException("token manquant");
+            throw new IllegalArgumentException("token manquant veuillez l'ajouter dans la variable d'env : AVIATIONSTACK_KEY");
         }
         this.accessKey = accessKey;
     }
